@@ -28,7 +28,7 @@ cd "c:\Projects\dbms project\backend"
 npm install
 node server.js
 ```
-*Make sure your `.env` file in the `backend` folder has your correct MySQL password (e.g. `DB_PASSWORD=Prajeet@2006`).*
+*Make sure your `.env` file in the `backend` folder has your correct MySQL password (e.g. `DB_PASSWORD=YOUR_PASSWORD`).*
 
 ### 3. Start the Frontend (Web UI)
 Finally, open a **new** terminal window (so you don't close the backend) and navigate to the frontend folder to start a local static file server:
