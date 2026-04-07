@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Payroll System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-brand">
+                    <i class="fas fa-money-check-alt"></i> PayrollSys
+                </a>
+            </div>
+            
+            <nav>
+                <a href="#employees" class="nav-item active" id="navEmployees">
+                    <i class="fas fa-users"></i> Manage Employees
+                </a>
+                <a href="#attendance" class="nav-item" id="navAttendance">
+                    <i class="fas fa-calendar-check"></i> Attendance
+                </a>
+                <a href="#payroll" class="nav-item" id="navPayroll">
+                    <i class="fas fa-file-invoice-dollar"></i> Payroll Logs
+                </a>
+                <a href="#" class="nav-item text-danger" onclick="logout()" style="margin-top: auto;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <h1 class="page-title" id="pageTitle">Manage Employees</h1>
+                <div class="user-profile">
+                    <span class="text-gray">Administrator</span>
+                    <div class="avatar">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Employees Section -->
+            <section id="employeesSection">
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="summary-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="summary-details">
+                            <h3>Total Employees</h3>
+                            <div class="value" id="totalEmployeesCount">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="d-flex justify-between align-center mb-4">
+                        <h2 style="font-size: 1.25rem;">Employee List</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openEmployeeModal()"><i class="fas fa-plus"></i> Add Employee</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table" id="employeesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Base Salary</th>
+                                    <th>Daily Allowance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attendance Section -->
+            <section id="attendanceSection" style="display: none;">
+                <div class="card">
+                    <div class="d-flex justify-between align-center mb-4">
+                        <h2 style="font-size: 1.25rem;">Attendance Registry</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openAttendanceModal()"><i class="fas fa-check-circle"></i> Mark Attendance</button>
+                    </div>
+
+                    <div class="alert alert-success mb-4" style="display: block;">
+                        <small><i class="fas fa-info-circle"></i> Marking attendance automatically fires a SQL Trigger updating the Monthly Payroll Ledger.</small>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table" id="attendanceTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Employee</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payroll Section -->
+            <section id="payrollSection" style="display: none;">
+                <div class="card mb-4">
+                    <div class="d-flex justify-between align-center mb-4">
+                        <h2 style="font-size: 1.25rem;">Live Payroll Projection (Generated via SQL VIEW)</h2>
+                        <span class="badge badge-success">3NF Compliant</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table" id="livePayrollTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Days Req</th>
+                                    <th>Allowances</th>
+                                    <th>Gross</th>
+                                    <th>Tax (-10%)</th>
+                                    <th>Net Salary</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="d-flex justify-between align-center mb-4">
+                        <h2 style="font-size: 1.25rem;">Payroll Audit History (Generated via SQL TRIGGERS)</h2>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table" id="historyPayrollTable">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Employee</th>
+                                    <th>Days Present</th>
+                                    <th>Calculated Allowances</th>
+                                    <th>Gross</th>
+                                    <th>Tax</th>
+                                    <th>Net Salary</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Employee Modal -->
+    <div class="modal" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="employeeModalTitle">Add Employee</h3>
+                <button class="close-modal" onclick="closeModal('employeeModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="employeeForm">
+                <input type="hidden" id="empId">
+                <div class="form-group">
+                    <label class="form-label" for="empName">Name</label>
+                    <input type="text" id="empName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="empDeptId">Department</label>
+                    <select id="empDeptId" class="form-control" required>
+                        <!-- Loaded via JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="empBasic">Basic Monthly Salary (₹)</label>
+                    <input type="number" id="empBasic" class="form-control" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="empAllow">Per Day Appearance Allowance (₹)</label>
+                    <input type="number" id="empAllow" class="form-control" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="empPass">Password</label>
+                    <input type="password" id="empPass" class="form-control" placeholder="Leave blank to keep current (if editing)">
+                </div>
+                <div class="d-flex justify-between gap-2 mt-4">
+                    <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeModal('employeeModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveEmpBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div class="modal" id="attendanceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Mark Attendance</h3>
+                <button class="close-modal" onclick="closeModal('attendanceModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="attendanceForm">
+                <div class="form-group">
+                    <label class="form-label" for="attEmpId">Select Employee</label>
+                    <select id="attEmpId" class="form-control" required>
+                        <!-- Options generated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="attDate">Date</label>
+                    <input type="date" id="attDate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="attStatus">Status</label>
+                    <select id="attStatus" class="form-control" required>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Leave">Leave</option>
+                    </select>
+                </div>
+                
+                <div class="d-flex justify-between gap-2 mt-4">
+                    <button type="button" class="btn btn-outline" style="flex: 1;" onclick="closeModal('attendanceModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveAttBtn">Mark & Update Ledger</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="./js/main.js"></script>
+    <script>
+        // Check authentication
+        checkAuth('admin');
+
+        // Nav logic
+        const navs = {
+            'navEmployees': { section: 'employeesSection', title: 'Manage Employees', loader: loadEmployees },
+            'navAttendance': { section: 'attendanceSection', title: 'Attendance Logs', loader: loadAttendance },
+            'navPayroll': { section: 'payrollSection', title: 'Payroll System', loader: loadPayroll }
+        };
+
+        Object.keys(navs).forEach(navId => {
+            document.getElementById(navId).addEventListener('click', (e) => {
+                e.preventDefault();
+                Object.keys(navs).forEach(n => {
+                    document.getElementById(n).classList.remove('active');
+                    document.getElementById(navs[n].section).style.display = 'none';
+                });
+                document.getElementById(navId).classList.add('active');
+                document.getElementById(navs[navId].section).style.display = 'block';
+                document.getElementById('pageTitle').textContent = navs[navId].title;
+                navs[navId].loader();
+            });
+        });
+
+        // Modals
+        function openModal(id) { document.getElementById(id).classList.add('show'); }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        let allEmployees = [];
+        let departments = [];
+
+        async function loadDepartments() {
+            try {
+                const res = await api.getDepartments();
+                if (res.success) departments = res.departments;
+            } catch (e) { console.error('Failed to load depts'); }
+        }
+
+        async function loadEmployees() {
+            try {
+                const res = await api.getEmployees();
+                if (res.success) {
+                    allEmployees = res.employees;
+                    document.getElementById('totalEmployeesCount').textContent = res.employees.length;
+                    
+                    const tbody = document.querySelector('#employeesTable tbody');
+                    tbody.innerHTML = '';
+                    if (res.employees.length === 0) return tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray pt-4 pb-4">No employees found.</td></tr>';
+
+                    res.employees.forEach(emp => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>#${emp.employee_id}</td>
+                            <td><strong>${emp.name}</strong></td>
+                            <td><span class="badge badge-primary">${emp.department || 'N/A'}</span></td>
+                            <td>₹${emp.basic_salary}</td>
+                            <td>₹${emp.per_day_allowance}/day</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline" onclick="editEmployee(${emp.employee_id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${emp.employee_id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (error) { alert("Failed to load employees"); }
+        }
+
+        async function populateDepartmentDropdown() {
+            const select = document.getElementById('empDeptId');
+            select.innerHTML = '<option value="">-- Select Department --</option>';
+            if (departments.length === 0) await loadDepartments();
+            departments.forEach(dept => {
+                select.innerHTML += `<option value="${dept.dept_id}">${dept.dept_name}</option>`;
+            });
+        }
+
+        async function openEmployeeModal() {
+            document.getElementById('employeeModalTitle').textContent = 'Add Employee';
+            document.getElementById('employeeForm').reset();
+            document.getElementById('empId').value = '';
+            document.getElementById('empPass').required = true;
+            await populateDepartmentDropdown();
+            openModal('employeeModal');
+        }
+
+        async function editEmployee(id) {
+            const emp = allEmployees.find(e => e.employee_id === id);
+            if (emp) {
+                document.getElementById('employeeModalTitle').textContent = 'Edit Employee';
+                document.getElementById('empId').value = emp.employee_id;
+                document.getElementById('empName').value = emp.name;
+                
+                await populateDepartmentDropdown();
+                const deptObj = departments.find(d => d.dept_name === emp.department);
+                if(deptObj) document.getElementById('empDeptId').value = deptObj.dept_id;
+
+                document.getElementById('empBasic').value = emp.basic_salary;
+                document.getElementById('empAllow').value = emp.per_day_allowance;
+                document.getElementById('empPass').required = false; 
+                openModal('employeeModal');
+            }
+        }
+
+        document.getElementById('employeeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('empId').value;
+            const data = {
+                name: document.getElementById('empName').value,
+                dept_id: document.getElementById('empDeptId').value,
+                basic_salary: document.getElementById('empBasic').value,
+                per_day_allowance: document.getElementById('empAllow').value,
+                password: document.getElementById('empPass').value
+            };
+
+            try {
+                const res = id ? await api.updateEmployee(id, data) : await api.addEmployee(data);
+                if (res.success) {
+                    closeModal('employeeModal');
+                    loadEmployees();
+                } else alert("Failed to save employee");
+            } catch(e) { console.error(e); }
+        });
+
+        async function deleteEmployee(id) {
+            if (confirm('Delete employee?')) {
+                await api.deleteEmployee(id);
+                loadEmployees();
+            }
+        }
+
+        // --- Attendance Management ---
+        async function loadAttendance() {
+            try {
+                const res = await api.getAttendance();
+                if (res.success) {
+                    const tbody = document.querySelector('#attendanceTable tbody');
+                    tbody.innerHTML = '';
+                    if (res.attendance.length === 0) return tbody.innerHTML = '<tr><td colspan="4" class="text-center">No attendance logged.</td></tr>';
+
+                    res.attendance.forEach(att => {
+                        const statusClass = att.status === 'Present' ? 'text-success' : (att.status === 'Absent' ? 'text-danger' : 'text-gray');
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>#${att.attendance_id}</td>
+                                <td>${new Date(att.date).toLocaleDateString()}</td>
+                                <td><strong>${att.name || 'Unknown'}</strong> (#${att.employee_id})</td>
+                                <td><strong class="${statusClass}">${att.status}</strong></td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (error) { alert("Failed to load attendance"); }
+        }
+
+        async function openAttendanceModal() {
+            document.getElementById('attendanceForm').reset();
+            document.getElementById('attDate').valueAsDate = new Date();
+            const select = document.getElementById('attEmpId');
+            select.innerHTML = '<option value="">-- Employee --</option>';
+            if(allEmployees.length === 0) await loadEmployees();
+            allEmployees.forEach(emp => {
+                select.innerHTML += `<option value="${emp.employee_id}">${emp.name}</option>`;
+            });
+            openModal('attendanceModal');
+        }
+
+        document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                employee_id: document.getElementById('attEmpId').value,
+                date: document.getElementById('attDate').value,
+                status: document.getElementById('attStatus').value
+            };
+            try {
+                const res = await api.markAttendance(data);
+                if(res.success) {
+                    closeModal('attendanceModal');
+                    loadAttendance();
+                } else {
+                    alert("Failed to mark attendance (maybe already marked for this date?)");
+                }
+            }catch(e) { console.error(e); }
+        });
+
+        // --- Payroll Management ---
+        async function loadPayroll() {
+            try {
+                // Live projection
+                const liveRes = await api.getLivePayroll();
+                const tbodyLive = document.querySelector('#livePayrollTable tbody');
+                tbodyLive.innerHTML = '';
+                if(liveRes.payrollRecords) {
+                    liveRes.payrollRecords.forEach(p => {
+                        tbodyLive.innerHTML += `
+                            <tr>
+                                <td><strong>${p.name}</strong> (#${p.employee_id})</td>
+                                <td>${p.dept_name}</td>
+                                <td>${p.days_present} Days</td>
+                                <td class="text-success">+₹${p.total_allowance}</td>
+                                <td>₹${p.gross_salary}</td>
+                                <td class="text-danger">-₹${p.tax_deduction}</td>
+                                <td><strong style="font-size: 1.1em;">₹${p.net_salary}</strong></td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                // History (Trigger Generated)
+                const histRes = await api.getPayrollHistory();
+                const tbodyHist = document.querySelector('#historyPayrollTable tbody');
+                tbodyHist.innerHTML = '';
+                if(histRes.history) {
+                    histRes.history.forEach(h => {
+                        tbodyHist.innerHTML += `
+                            <tr>
+                                <td><strong>${h.month_year}</strong></td>
+                                <td>${h.name} (#${h.employee_id})</td>
+                                <td>${h.days_present}</td>
+                                <td class="text-success">+₹${h.calculated_allowance}</td>
+                                <td>₹${h.gross_salary}</td>
+                                <td class="text-danger">-₹${h.tax}</td>
+                                <td><strong>₹${h.net_salary}</strong></td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (error) { alert("Failed to load payroll"); }
+        }
+
+        // Initialize App
+        loadDepartments();
+        loadEmployees();
+
+    </script>
+</body>
+</html>

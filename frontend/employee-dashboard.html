@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal - Payroll System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/style.css">
+    
+    <style>
+        .profile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 1rem;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            text-align: left;
+            margin-top: 2rem;
+        }
+        .info-item {
+            background: var(--light-bg);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .info-label {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+        .info-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-brand">
+                    <i class="fas fa-money-check-alt"></i> Portal
+                </a>
+            </div>
+            
+            <nav>
+                <a href="#overview" class="nav-item active" id="navOverview">
+                    <i class="fas fa-user"></i> My Profile
+                </a>
+                <a href="#attendance" class="nav-item" id="navAttendance">
+                    <i class="fas fa-calendar-check"></i> Attendance Record
+                </a>
+                <a href="#payroll" class="nav-item" id="navPayroll">
+                    <i class="fas fa-file-invoice-dollar"></i> Salary Slips
+                </a>
+                <a href="#" class="nav-item text-danger" onclick="logout()" style="margin-top: auto;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <h1 class="page-title" id="pageTitle">My Profile</h1>
+                <div class="user-profile">
+                    <span class="text-gray" id="topbarName">Employee</span>
+                    <div class="avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Profile Section -->
+            <section id="overviewSection">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h2 id="empFullName" style="margin-bottom: 0.5rem;">Loading...</h2>
+                    <span class="badge badge-primary" id="empBadge">Employee</span>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Employee ID</div>
+                            <div class="info-value" id="empIdDisplay">--</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Department</div>
+                            <div class="info-value" id="empDeptDisplay">--</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attendance Section -->
+            <section id="attendanceSection" style="display: none;">
+                <div class="card">
+                    <div class="d-flex justify-between align-center mb-4">
+                        <h2 style="font-size: 1.25rem;">My Attendance History</h2>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table" id="myAttendanceTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Salary Slips Section -->
+            <section id="payrollSection" style="display: none;">
+                <div class="card">
+                    <div class="d-flex justify-between align-center mb-4">
+                        <h2 style="font-size: 1.25rem;">My Salary Slips</h2>
+                        <span class="badge badge-success">Generated by PayrollSys</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table" id="myPayrollTable">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Present Days</th>
+                                    <th>Allowances Earned</th>
+                                    <th>Gross Salary</th>
+                                    <th>Tax Deducted</th>
+                                    <th>Net Salary</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="./js/main.js"></script>
+    <script>
+        // Check authentication
+        checkAuth('employee');
+
+        const currentUserItem = sessionStorage.getItem('currentUser');
+        if (!currentUserItem) logout();
+        
+        const currentUser = JSON.parse(currentUserItem);
+
+        // Populate details
+        document.getElementById('topbarName').textContent = currentUser.name;
+        document.getElementById('empFullName').textContent = currentUser.name;
+        document.getElementById('empIdDisplay').textContent = `#${currentUser.employee_id}`;
+        document.getElementById('empDeptDisplay').textContent = currentUser.department;
+
+        // Navigation Control
+        const navs = {
+            'navOverview': { section: 'overviewSection', title: 'My Profile', loader: () => {} },
+            'navAttendance': { section: 'attendanceSection', title: 'Attendance Record', loader: loadMyAttendance },
+            'navPayroll': { section: 'payrollSection', title: 'Salary Slips', loader: loadMyPayroll }
+        };
+
+        Object.keys(navs).forEach(navId => {
+            document.getElementById(navId).addEventListener('click', (e) => {
+                e.preventDefault();
+                Object.keys(navs).forEach(n => {
+                    document.getElementById(n).classList.remove('active');
+                    document.getElementById(navs[n].section).style.display = 'none';
+                });
+                document.getElementById(navId).classList.add('active');
+                document.getElementById(navs[navId].section).style.display = 'block';
+                document.getElementById('pageTitle').textContent = navs[navId].title;
+                navs[navId].loader();
+            });
+        });
+
+        // Load Employee Specific Data
+        async function loadMyPayroll() {
+            try {
+                const res = await api.getEmployeePayroll(currentUser.employee_id);
+                const tbody = document.querySelector('#myPayrollTable tbody');
+                tbody.innerHTML = '';
+                
+                if (res.success) {
+                    if (res.payrollRecords.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray pt-4 pb-4">No salary slips generated yet. Check back at month end.</td></tr>';
+                        return;
+                    }
+
+                    res.payrollRecords.forEach(p => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${p.month_year}</strong></td>
+                            <td>${p.days_present} Days</td>
+                            <td class="text-success">+₹${p.calculated_allowance}</td>
+                            <td>₹${p.gross_salary}</td>
+                            <td class="text-danger">-₹${p.tax}</td>
+                            <td><strong style="font-size:1.1em; color:var(--primary);">₹${p.net_salary}</strong></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        async function loadMyAttendance() {
+            try {
+                const res = await api.getEmployeeAttendance(currentUser.employee_id);
+                const tbody = document.querySelector('#myAttendanceTable tbody');
+                tbody.innerHTML = '';
+                
+                if (res.success) {
+                    if (res.attendanceRecords.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="2" class="text-center text-gray pt-4 pb-4">No attendance history found.</td></tr>';
+                        return;
+                    }
+
+                    res.attendanceRecords.forEach(a => {
+                        const statusClass = a.status === 'Present' ? 'text-success' : (a.status === 'Absent' ? 'text-danger' : 'text-gray');
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${new Date(a.date).toLocaleDateString()}</td>
+                            <td><strong class="${statusClass}">${a.status}</strong></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (error) { console.error(error); }
+        }
+
+    </script>
+</body>
+</html>

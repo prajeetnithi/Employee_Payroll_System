@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Payroll System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+    <div class="auth-wrapper">
+        <div class="card auth-card">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-shield text-primary" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                <h2>Admin Panel</h2>
+                <p class="text-gray" style="color: var(--gray);">Login to manage employees</p>
+            </div>
+
+            <div id="loginAlert" class="alert alert-danger"></div>
+
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-user" style="position: absolute; left: 15px; top: 15px; color: var(--gray);"></i>
+                        <input type="text" id="username" class="form-control" style="padding-left: 45px;" placeholder="Enter admin username" required>
+                    </div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="password">Password</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-lock" style="position: absolute; left: 15px; top: 15px; color: var(--gray);"></i>
+                        <input type="password" id="password" class="form-control" style="padding-left: 45px;" placeholder="Enter admin password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block mb-3" id="loginBtn">
+                    Login to Dashboard <i class="fas fa-arrow-right ml-2" style="margin-left: 5px;"></i>
+                </button>
+
+                <div class="text-center">
+                    <a href="index.html" style="color: var(--gray); text-decoration: none; font-size: 0.9rem;">
+                        <i class="fas fa-arrow-left"></i> Back to Portal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="./js/main.js"></script>
+    <script>
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const alert = document.getElementById('loginAlert');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            
+            try {
+                const res = await api.adminLogin(
+                    document.getElementById('username').value,
+                    document.getElementById('password').value
+                );
+                
+                if (res.success) {
+                    sessionStorage.setItem('adminId', res.adminId);
+                    sessionStorage.setItem('userRole', 'admin');
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    showAlert(alert, res.message || 'Login failed');
+                }
+            } catch (error) {
+                showAlert(alert, 'Server connection error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Login to Dashboard <i class="fas fa-arrow-right ml-2" style="margin-left: 5px;"></i>';
+            }
+        });
+
+        function showAlert(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => { element.style.display = 'none'; }, 4000);
+        }
+    </script>
+</body>
+</html>

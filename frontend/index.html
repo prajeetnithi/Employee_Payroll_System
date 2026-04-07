@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/style.css">
+    <style>
+        .portal-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);
+            padding: 20px;
+        }
+        
+        .portal-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            padding: 50px 40px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .portal-header {
+            margin-bottom: 40px;
+        }
+
+        .portal-header h1 {
+            color: var(--dark);
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .portal-header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .role-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .role-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .role-card {
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 40px 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .role-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.15);
+        }
+
+        .role-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .role-card:hover .role-icon {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .role-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .role-desc {
+            color: var(--gray);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="portal-wrapper">
+        <div class="portal-card">
+            <div class="portal-header">
+                <i class="fas fa-money-check-alt text-primary" style="font-size: 4rem; margin-bottom: 20px;"></i>
+                <h1>Enterprise Payroll System</h1>
+                <p>Welcome to the secure employee payroll management portal. Please select your role to continue.</p>
+            </div>
+
+            <div class="role-cards">
+                <a href="admin-login.html" class="role-card">
+                    <div class="role-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="role-title">Administrator</div>
+                    <div class="role-desc">Login to manage employees and process payrolls.</div>
+                </a>
+
+                <a href="employee-login.html" class="role-card">
+                    <div class="role-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="role-title">Employee</div>
+                    <div class="role-desc">Login to view your salary breakdown and history.</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
