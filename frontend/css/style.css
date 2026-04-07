@@ -118,6 +118,15 @@ body {
   color: var(--white);
 }
 
+.btn-success {
+  background-color: var(--success);
+  color: var(--white);
+}
+
+.btn-success:hover {
+  background-color: #3ab7e0;
+}
+
 .btn-block {
   display: block;
   width: 100%;

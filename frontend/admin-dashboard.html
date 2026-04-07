@@ -98,6 +98,10 @@
                     </div>
 
                     <div class="table-responsive">
+                        <div class="mb-3 d-flex gap-2">
+                            <input type="text" id="attendanceSearch" class="form-control" placeholder="Search by name or ID..." style="max-width: 300px;">
+                            <button class="btn btn-outline btn-sm" onclick="clearAttendanceFilter()">Clear</button>
+                        </div>
                         <table class="table" id="attendanceTable">
                             <thead>
                                 <tr>
@@ -308,8 +312,10 @@
                             <td>₹${emp.per_day_allowance}/day</td>
                             <td>
                                 <div class="d-flex gap-1">
-                                    <button class="btn btn-sm btn-outline" onclick="editEmployee(${emp.employee_id})"><i class="fas fa-edit"></i></button>
-                                    <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${emp.employee_id})"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline" onclick="editEmployee(${emp.employee_id})" title="Edit Employee"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-success" onclick="openAttendanceModal(${emp.employee_id})" title="Mark Attendance"><i class="fas fa-calendar-check"></i></button>
+                                    <button class="btn btn-sm btn-outline" onclick="viewEmployeeAttendance(${emp.employee_id})" title="View History"><i class="fas fa-history"></i></button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${emp.employee_id})" title="Delete Employee"><i class="fas fa-trash"></i></button>
                                 </div>
                             </td>
                         `;
@@ -406,20 +412,55 @@
             } catch (error) { alert("Failed to load attendance"); }
         }
 
-        async function openAttendanceModal() {
+        async function openAttendanceModal(employeeId = null) {
             document.getElementById('attendanceForm').reset();
             document.getElementById('attDate').valueAsDate = new Date();
             const select = document.getElementById('attEmpId');
             select.innerHTML = '<option value="">-- Employee --</option>';
             if(allEmployees.length === 0) await loadEmployees();
             allEmployees.forEach(emp => {
-                select.innerHTML += `<option value="${emp.employee_id}">${emp.name}</option>`;
+                const selected = (employeeId && emp.employee_id == employeeId) ? 'selected' : '';
+                select.innerHTML += `<option value="${emp.employee_id}" ${selected}>${emp.name}</option>`;
             });
             openModal('attendanceModal');
         }
 
+        async function viewEmployeeAttendance(employeeId) {
+            // Switch to attendance section
+            document.getElementById('navAttendance').click();
+            
+            // Wait for display change and data load
+            setTimeout(() => {
+                const searchInput = document.getElementById('attendanceSearch');
+                if (searchInput) {
+                    searchInput.value = employeeId;
+                    filterAttendanceTable();
+                }
+            }, 100);
+        }
+
+        function filterAttendanceTable() {
+            const query = document.getElementById('attendanceSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#attendanceTable tbody tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        function clearAttendanceFilter() {
+            document.getElementById('attendanceSearch').value = '';
+            filterAttendanceTable();
+        }
+
+        document.getElementById('attendanceSearch')?.addEventListener('input', filterAttendanceTable);
+
         document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const btn = document.getElementById('saveAttBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            
             const data = {
                 employee_id: document.getElementById('attEmpId').value,
                 date: document.getElementById('attDate').value,
@@ -430,10 +471,18 @@
                 if(res.success) {
                     closeModal('attendanceModal');
                     loadAttendance();
+                    // If we were on the payroll page, refresh it too
+                    if (document.getElementById('payrollSection').style.display !== 'none') {
+                        loadPayroll();
+                    }
                 } else {
                     alert("Failed to mark attendance (maybe already marked for this date?)");
                 }
             }catch(e) { console.error(e); }
+            finally {
+                btn.disabled = false;
+                btn.textContent = 'Mark & Update Ledger';
+            }
         });
 
         // --- Payroll Management ---
